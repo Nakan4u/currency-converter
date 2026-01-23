@@ -5,10 +5,17 @@ interface CurrencyInputProps {
 }
 
 export const CurrencyInput = ({ label, value, onChange }: CurrencyInputProps) => {
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const nextValue = event.target.value;
+        if (nextValue === "" || /^\d*\.?\d*$/.test(nextValue)) {
+            onChange(nextValue === "" ? 0 : Number(nextValue));
+        }
+    };
+
     return (
         <label>
-            {label}<br />
-            <input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+            {label}
+            <input type="text" inputMode="decimal" pattern="^\d*\.?\d*$" value={value} onChange={handleChange} />
         </label>
     )
 }

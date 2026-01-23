@@ -29,8 +29,12 @@ function App() {
 
   const handleConvert = () => {
     if (!currencyFrom || !currencyTo || amount <= 0) {
-      return;
+      return alert("Form is not valid");
     }
+    if (currencyFrom === currencyTo) {
+      return alert("The currency from and to cannot be the same");
+    }
+
     setLoading(true);
     convertCurrency(currencyFrom, currencyTo, amount)
       .then(data => {
@@ -50,30 +54,31 @@ function App() {
     <>
       <h1>Welcome to the Currency converter App</h1>
       {loading ? "loading..." : ""}
-      <form onSubmit={handleConvert}>
-        <CurrencySelect
-          currenciesList={currenciesList}
-          label="Currency from:"
-          value={currencyFrom}
-          onChange={setCurrencyFrom}
-        />
-        <br />
-        <CurrencySelect
-          currenciesList={currenciesList}
-          label="Currency to:"
-          value={currencyTo}
-          onChange={setCurrencyTo}
-        />
-        <br />
-        <CurrencyInput
-          label="Amount:"
-          value={amount}
-          onChange={setAmount}
-        />
-        <br />
-        <button type="button" onClick={handleConvert} disabled={isDisabled}>Convert</button>
+      <form className="form-container" onSubmit={handleConvert}>
+        <div className="form-container-inputs">
+          <CurrencySelect
+            currenciesList={currenciesList}
+            label="Currency from:"
+            value={currencyFrom}
+            onChange={setCurrencyFrom}
+          />
+          <CurrencySelect
+            currenciesList={currenciesList}
+            label="Currency to:"
+            value={currencyTo}
+            onChange={setCurrencyTo}
+          />
+          <CurrencyInput
+            label="Amount:"
+            value={amount}
+            onChange={setAmount}
+          />
+        </div>
+        <div className="button-container">
+          <button type="button" onClick={handleConvert} disabled={isDisabled}>Convert</button>
+        </div>
       </form>
-      {result > 0 ? `Result: ${result}` : ""}
+      <h2>Result: {result > 0 ? `${result}` : ""}</h2>
     </>
   );
 }

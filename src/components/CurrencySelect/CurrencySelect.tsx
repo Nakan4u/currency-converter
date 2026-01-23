@@ -19,12 +19,12 @@ export const CurrencySelect = ({ currenciesList, label, value, onChange }: Curre
 
     return (
         <label>
-            {label}<br />
+            {label}
             <select
                 value={value ?? ""}
                 onChange={(e) => onChange(e.target.value)}
             >
-                <option value="">Select a currency</option>
+                <option value="">Select...</option>
                 {options}
             </select>
         </label>
