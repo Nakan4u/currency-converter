@@ -27,7 +27,8 @@ function App() {
       });
   }, []);
 
-  const handleConvert = () => {
+  const handleConvert = (e: React.FormEvent<HTMLFormElement>) => {
+    e?.preventDefault();
     if (!currencyFrom || !currencyTo || amount <= 0) {
       return alert("Form is not valid");
     }
@@ -75,10 +76,12 @@ function App() {
           />
         </div>
         <div className="button-container">
-          <button type="button" onClick={handleConvert} disabled={isDisabled}>Convert</button>
+          <button type="submit" disabled={isDisabled}>Convert</button>
         </div>
       </form>
-      <h2>Result: {result > 0 ? `${result}` : ""}</h2>
+      {result > 0 && (
+        <h2>Result: {result.toFixed(2)}</h2>
+      )}
     </>
   );
 }
