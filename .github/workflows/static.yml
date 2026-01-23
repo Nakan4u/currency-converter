@@ -44,6 +44,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Write production env
         run: |
+          if [ -z "${{ secrets.VITE_CURRENCY_API_KEY }}" ]; then
+            echo "Missing VITE_CURRENCY_API_KEY secret."
+            exit 1
+          fi
           echo "VITE_CURRENCY_API_KEY=${{ secrets.VITE_CURRENCY_API_KEY }}" > .env.production
       - name: Build
         run: pnpm run build
