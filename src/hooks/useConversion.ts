@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { convertCurrency } from "../currency.service";
 
 interface UseConversionOptions {
@@ -13,11 +13,20 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
   const [conversionError, setConversionError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
+  const [lastSuccessfulKey, setLastSuccessfulKey] = useState<string | null>(null);
 
   const parsedAmount = useMemo(() => Number(amount), [amount]);
   const isValidAmount = amount.trim() !== "" && !Number.isNaN(parsedAmount) && parsedAmount > 0;
   const hasCurrencySelection = currencyFrom !== "" && currencyTo !== "";
   const isSameCurrency = currencyFrom !== "" && currencyFrom === currencyTo;
+  const currentConversionKey = useMemo(() => {
+    if (!hasCurrencySelection || isSameCurrency || !isValidAmount) {
+      return null;
+    }
+
+    return `${currencyFrom}-${currencyTo}-${parsedAmount}`;
+  }, [currencyFrom, currencyTo, hasCurrencySelection, isSameCurrency, isValidAmount, parsedAmount]);
+  const isSameAsLast = lastSuccessfulKey !== null && lastSuccessfulKey === currentConversionKey;
 
   const validationError = useMemo(() => {
     if (!hasCurrencySelection) {
@@ -40,9 +49,9 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
 
   const amountError = showValidation && !isValidAmount ? "Enter a valid amount greater than zero." : undefined;
 
-  const isDisabled = isConverting || !hasCurrencySelection || isSameCurrency || !isValidAmount;
+  const isDisabled = isConverting || !hasCurrencySelection || isSameCurrency || !isValidAmount || isSameAsLast;
 
-  const handleConvert = (e: FormEvent<HTMLFormElement>) => {
+  const handleConvert = useCallback((e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setShowValidation(true);
     setFormError(null);
@@ -53,10 +62,15 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
       return;
     }
 
+    if (isSameAsLast) {
+      return;
+    }
+
     setIsConverting(true);
     convertCurrency(currencyFrom, currencyTo, parsedAmount)
       .then((data) => {
         setResult(data);
+        setLastSuccessfulKey(currentConversionKey);
       })
       .catch(() => {
         setConversionError("Unable to convert at the moment. Please try again.");
@@ -64,7 +78,14 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
       .finally(() => {
         setIsConverting(false);
       });
-  };
+  }, [
+    validationError,
+    isSameAsLast,
+    currencyFrom,
+    currencyTo,
+    parsedAmount,
+    currentConversionKey,
+  ]);
 
   return {
     amount,
