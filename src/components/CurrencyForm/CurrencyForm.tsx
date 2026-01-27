@@ -3,6 +3,7 @@ import { useCurrencies } from "../../hooks/useCurrencies";
 import { CurrencySelect } from "../CurrencySelect/CurrencySelect";
 import { CurrencyInput } from "../CurrencyInput/CurrencyInput";
 import { ConversionResult } from "../ConversionResult/ConversionResult";
+import { ConversionHistory } from "../ConversionHistory/ConversionHistory";
 import { Alert, Box, Button, Stack } from "@mui/material";
 
 export const CurrencyForm = () => {
@@ -26,6 +27,7 @@ export const CurrencyForm = () => {
     isConverting,
     isDisabled,
     result,
+    history,
     handleConvert,
   } = useConversion({ currencyFrom, currencyTo });
 
@@ -87,6 +89,7 @@ export const CurrencyForm = () => {
         </Stack>
       </form>
       {result && <ConversionResult result={result} />}
+      {history.length > 0 && <ConversionHistory history={history} />}
     </>
   );
 };

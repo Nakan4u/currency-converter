@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { convertCurrency } from "../currency.service";
+import type { ConversionHistoryItem } from "../types";
 
 interface UseConversionOptions {
   currencyFrom: string;
@@ -10,6 +11,7 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
   const [isConverting, setIsConverting] = useState(false);
   const [amount, setAmount] = useState("");
   const [result, setResult] = useState<Awaited<ReturnType<typeof convertCurrency>> | null>(null);
+  const [history, setHistory] = useState<ConversionHistoryItem[]>([]);
   const [conversionError, setConversionError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
@@ -71,6 +73,13 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
       .then((data) => {
         setResult(data);
         setLastSuccessfulKey(currentConversionKey);
+        setHistory((prev) => {
+          const entry: ConversionHistoryItem = {
+            ...data,
+            id: `${data.from}-${data.to}-${data.amount}-${data.timestamp}`,
+          };
+          return [entry, ...prev].slice(0, 10);
+        });
       })
       .catch(() => {
         setConversionError("Unable to convert at the moment. Please try again.");
@@ -96,6 +105,7 @@ export const useConversion = ({ currencyFrom, currencyTo }: UseConversionOptions
     isConverting,
     isDisabled,
     result,
+    history,
     handleConvert,
   };
 };

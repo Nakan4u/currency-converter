@@ -1,5 +1,6 @@
 import type { CurrencyConvertResponse } from "../../types";
 import { Box, Card, CardContent, Typography } from "@mui/material";
+import { formatDateTimeWithZone } from "../../utils/formatDateTime";
 
 interface ConversionResultProps {
   result: CurrencyConvertResponse;
@@ -46,7 +47,7 @@ export const ConversionResult = ({ result }: ConversionResultProps) => {
           </Box>
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-          Last updated: {result.date}
+          Last updated: {formatDateTimeWithZone(result.timestamp, result.date)}
         </Typography>
       </CardContent>
     </Card>

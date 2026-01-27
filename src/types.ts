@@ -18,3 +18,5 @@ export type CurrencyConvertResponse = {
   timestamp: number;
   date: string;
 };
+
+export type ConversionHistoryItem = CurrencyConvertResponse & { id: string };
