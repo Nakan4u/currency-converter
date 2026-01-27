@@ -1,7 +1,6 @@
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import type { CurrencyEntity } from "../../types";
-import { Field } from "../ui/Field";
-import { Select } from "../ui/Select";
+import { MenuItem, TextField } from "@mui/material";
 
 interface CurrencySelectProps {
   currenciesList: CurrencyEntity[];
@@ -12,27 +11,26 @@ interface CurrencySelectProps {
 }
 
 export const CurrencySelect = ({ currenciesList, label, value, onChange, disabled }: CurrencySelectProps) => {
-  const selectId = useId();
-
   const options = useMemo(() => {
     return currenciesList.map((currency) => (
-      <option key={currency.id} value={currency.short_code}>
+      <MenuItem key={currency.id} value={currency.short_code}>
         {currency.name}
-      </option>
+      </MenuItem>
     ));
   }, [currenciesList]);
 
   return (
-    <Field label={label} htmlFor={selectId}>
-      <Select
-        id={selectId}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-      >
-        <option value="">Select...</option>
-        {options}
-      </Select>
-    </Field>
+    <TextField
+      select
+      label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      disabled={disabled}
+      size="small"
+      fullWidth
+    >
+      <MenuItem value="">Select...</MenuItem>
+      {options}
+    </TextField>
   );
 };

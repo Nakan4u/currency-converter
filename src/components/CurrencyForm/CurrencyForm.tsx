@@ -2,9 +2,8 @@ import { useConversion } from "../../hooks/useConversion";
 import { useCurrencies } from "../../hooks/useCurrencies";
 import { CurrencySelect } from "../CurrencySelect/CurrencySelect";
 import { CurrencyInput } from "../CurrencyInput/CurrencyInput";
-import { Button } from "../ui/Button";
-import { Alert } from "../ui/Alert";
 import { ConversionResult } from "../ConversionResult/ConversionResult";
+import { Alert, Box, Button, Stack } from "@mui/material";
 
 export const CurrencyForm = () => {
   const {
@@ -32,44 +31,60 @@ export const CurrencyForm = () => {
 
   return (
     <>
-      <form className="form-container" onSubmit={handleConvert}>
-        <div className="form-container-inputs">
-          <CurrencySelect
-            currenciesList={currenciesList}
-            label="Currency from"
-            value={currencyFrom}
-            onChange={setCurrencyFrom}
-            disabled={isLoadingCurrencies}
-          />
-          <CurrencySelect
-            currenciesList={currenciesList}
-            label="Currency to"
-            value={currencyTo}
-            onChange={setCurrencyTo}
-            disabled={isLoadingCurrencies}
-          />
-          <CurrencyInput
-            label="Amount"
-            value={amount}
-            onChange={setAmount}
-            error={amountError}
-            disabled={isLoadingCurrencies}
-          />
-        </div>
-        {formError && <Alert variant="error">{formError}</Alert>}
-        {currenciesError && <Alert variant="error">{currenciesError}</Alert>}
-        {conversionError && <Alert variant="error">{conversionError}</Alert>}
-        <div className="button-container">
-          <Button type="submit" disabled={isDisabled || isLoadingCurrencies}>
-            {isConverting ? "Converting..." : "Convert"}
-          </Button>
-          {currenciesError && (
-            <Button type="button" className="button-secondary" onClick={retryCurrencies}>
-              Retry
+      <form onSubmit={handleConvert}>
+        <Stack spacing={2}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+              gap: 2,
+            }}
+          >
+            <CurrencySelect
+              currenciesList={currenciesList}
+              label="Currency from"
+              value={currencyFrom}
+              onChange={setCurrencyFrom}
+              disabled={isLoadingCurrencies}
+            />
+            <CurrencySelect
+              currenciesList={currenciesList}
+              label="Currency to"
+              value={currencyTo}
+              onChange={setCurrencyTo}
+              disabled={isLoadingCurrencies}
+            />
+            <CurrencyInput
+              label="Amount"
+              value={amount}
+              onChange={setAmount}
+              error={amountError}
+              disabled={isLoadingCurrencies}
+            />
+          </Box>
+          {formError && <Alert severity="error">{formError}</Alert>}
+          {currenciesError && <Alert severity="error">{currenciesError}</Alert>}
+          {conversionError && <Alert severity="error">{conversionError}</Alert>}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1.5}
+            justifyContent="center"
+          >
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isDisabled || isLoadingCurrencies}
+            >
+              {isConverting ? "Converting..." : "Convert"}
             </Button>
-          )}
-        </div>
-        {isLoadingCurrencies && <Alert>Loading currencies...</Alert>}
+            {currenciesError && (
+              <Button type="button" variant="outlined" onClick={retryCurrencies}>
+                Retry
+              </Button>
+            )}
+          </Stack>
+          {isLoadingCurrencies && <Alert severity="info">Loading currencies...</Alert>}
+        </Stack>
       </form>
       {result && <ConversionResult result={result} />}
     </>
