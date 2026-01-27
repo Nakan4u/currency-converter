@@ -1,18 +1,40 @@
-import { BASE_API_URL } from "./constants";
-import type { CurrencyConvertResponse, CurrencyEntity } from "./types";
+import axios from "axios";
+import { BASE_API_URL, getApiKey } from "./constants";
+import type { ApiResponse, CurrencyConvertResponse, CurrencyEntity } from "./types";
 
-export const getCurrenciesList = (): Promise<CurrencyEntity[]> => {
-    return fetch(`${BASE_API_URL}/currencies?api_key=${import.meta.env.VITE_CURRENCY_API_KEY}`)
-        .then(response => response.json())
-        .then(data => data.response.map((currency: any) => ({
-            id: currency.id,
-            name: currency.name,
-            short_code: currency.short_code,
-        } as CurrencyEntity)))
+const apiClient = axios.create({
+  baseURL: BASE_API_URL,
+  timeout: 10000,
+});
+
+const extractResponse = <T,>(data: ApiResponse<T>): T => {
+  if (!data || typeof data !== "object" || !("response" in data)) {
+    throw new Error("Unexpected API response.");
+  }
+  if (data.error) {
+    throw new Error(data.error);
+  }
+  return data.response;
 };
 
-export const convertCurrency = (from: string, to: string, amount: number): Promise<CurrencyConvertResponse> => {
-    return fetch(`${BASE_API_URL}/convert?api_key=${import.meta.env.VITE_CURRENCY_API_KEY}&from=${from}&to=${to}&amount=${amount}`)
-        .then(response => response.json())
-        .then(data => data.response)
+export const getCurrenciesList = async (): Promise<CurrencyEntity[]> => {
+  const { data } = await apiClient.get<ApiResponse<CurrencyEntity[]>>("/currencies", {
+    params: { api_key: getApiKey() },
+  });
+  return extractResponse(data).map((currency) => ({
+    id: currency.id,
+    name: currency.name,
+    short_code: currency.short_code,
+  }));
+};
+
+export const convertCurrency = async (
+  from: string,
+  to: string,
+  amount: number
+): Promise<CurrencyConvertResponse> => {
+  const { data } = await apiClient.get<ApiResponse<CurrencyConvertResponse>>("/convert", {
+    params: { api_key: getApiKey(), from, to, amount },
+  });
+  return extractResponse(data);
 };
